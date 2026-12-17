@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solopreneur OS · Meera's Bakery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #fbf7f0;
+      --paper: #fffdf9;
+      --espresso: #38251f;
+      --muted: #8d7a70;
+      --line: #eee3d7;
+      --rose: #bd6f70;
+      --rose-light: #f7e8e5;
+      --green: #52745c;
+      --green-light: #e7f0e7;
+      --amber: #976721;
+      --amber-light: #fbf0d7;
+      --shadow: 0 8px 26px rgba(74, 48, 37, .055);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--cream); color: var(--espresso);
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .shell { max-width: 1240px; margin: auto; padding: 38px 28px 56px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
+    .brand { display: flex; gap: 14px; align-items: center; }
+    .brand-mark {
+      display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px;
+      color: #fff; background: var(--espresso); font-size: 23px;
+    }
+    h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); letter-spacing: -.8px; }
+    .subtitle { margin: 3px 0 0; color: var(--muted); }
+    .date-pill { padding: 9px 14px; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 99px; white-space: nowrap; }
+    .header-meta { display: flex; align-items: center; gap: 10px; }
+    .ai-badge { padding: 7px 11px; border-radius: 99px; font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .ai-badge.groq { color: var(--green); background: var(--green-light); }
+    .ai-badge.fallback { color: var(--amber); background: var(--amber-light); }
+    .eyebrow { color: var(--rose); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
+    .card, .kpi { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+    .kpi { padding: 19px 21px; }
+    .kpi-label { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .kpi-value { margin-top: 7px; font-size: 25px; font-weight: 750; letter-spacing: -.7px; }
+    .kpi-note { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, .85fr); gap: 20px; align-items: start; }
+    .stack { display: grid; gap: 20px; }
+    .card { padding: 21px; min-width: 0; }
+    .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    h2 { margin: 0; font-size: 17px; letter-spacing: -.25px; }
+    .section-subtitle { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .count { background: var(--rose-light); color: #965253; padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px 9px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .7px; font-weight: 750; border-bottom: 1px solid var(--line); }
+    td { padding: 12px 9px; border-bottom: 1px solid #f3ece4; vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    .customer { font-weight: 700; white-space: nowrap; }
+    .cell-sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .items-cell { min-width: 180px; }
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 99px; font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .badge.confirmed, .badge.ok { color: var(--green); background: var(--green-light); }
+    .badge.cancelled, .badge.rejected { color: #8e5554; background: var(--rose-light); }
+    .badge.over { color: #965d13; background: var(--amber-light); }
+    .badge.neutral { color: var(--muted); background: #f1ece6; }
+    .amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bill-name { font-weight: 700; }
+    .bill-total { font-weight: 750; }
+    .plan-day { padding: 14px 0; border-top: 1px solid #f1e9e0; }
+    .plan-day:first-of-type { border-top: 0; }
+    .plan-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 9px; }
+    .plan-date { font-weight: 750; }
+    .plan-load { color: var(--muted); font-size: 12px; }
+    .progress { height: 8px; background: #f0e8df; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--rose); border-radius: inherit; transition: width .25s ease; }
+    .progress-fill.over { background: #d1953d; }
+    .extras { color: var(--muted); font-size: 11px; margin-top: 8px; }
+    .reply { padding: 14px 0; border-top: 1px solid #f1e9e0; }
+    .reply:first-of-type { border-top: 0; }
+    .reply-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .reply-reason { color: var(--muted); font-size: 11px; }
+    .reply-draft { margin: 0; padding: 11px 12px; background: #faf4ed; border-radius: 10px; color: #5a4438; font-size: 12px; }
+    .reply-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+    .small-button { padding: 7px 10px; font-size: 11px; border-radius: 8px; }
+    .cancel-button { padding: 6px 9px; color: #8e5554; background: var(--rose-light); font-size: 11px; }
+    .cancel-button:hover { color: white; background: var(--rose); }
+    .whatsapp-card { overflow: hidden; }
+    .chat-toolbar { display: flex; gap: 9px; margin: -2px 0 12px; }
+    .chat-toolbar select, .chat-composer input {
+      min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px;
+      background: #fffefa; color: var(--espresso); font: inherit; outline: none;
+    }
+    .chat-toolbar select { width: 100%; }
+    .chat-timeline {
+      display: flex; flex-direction: column; gap: 9px; height: 300px; overflow-y: auto;
+      padding: 12px; border-radius: 12px; background: #f2ece2;
+      background-image: radial-gradient(rgba(88, 70, 53, .045) .7px, transparent .7px);
+      background-size: 12px 12px;
+    }
+    .chat-bubble { max-width: 86%; padding: 9px 11px 6px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .chat-bubble.in { align-self: flex-start; background: #fffdf9; border-top-left-radius: 4px; }
+    .chat-bubble.out { align-self: flex-end; background: #dcefd7; border-top-right-radius: 4px; }
+    .bubble-customer { margin-bottom: 3px; color: var(--rose); font-size: 10px; font-weight: 750; }
+    .bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+    .bubble-footer { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .chat-composer { display: grid; gap: 8px; margin-top: 12px; }
+    .chat-composer input { width: 100%; }
+    .chat-composer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .toast {
+      position: fixed; right: 22px; bottom: 22px; z-index: 5; max-width: min(390px, calc(100vw - 32px));
+      padding: 12px 16px; border-radius: 11px; color: #fff; background: var(--espresso);
+      box-shadow: 0 10px 30px rgba(34, 20, 15, .2); opacity: 0; transform: translateY(8px);
+      pointer-events: none; transition: .2s ease;
+    }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    .add-card { margin-top: 20px; }
+    textarea { width: 100%; min-height: 110px; resize: vertical; padding: 12px 13px; border: 1px solid var(--line); border-radius: 11px; background: #fffefa; color: var(--espresso); font: inherit; outline: none; }
+    textarea:focus { border-color: #cb8b87; box-shadow: 0 0 0 3px var(--rose-light); }
+    .form-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+    .hint { color: var(--muted); font-size: 11px; }
+    button { border: 0; border-radius: 10px; padding: 10px 15px; color: white; background: var(--espresso); font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #56392f; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .notice { margin-top: 11px; color: var(--green); font-size: 12px; }
+    .notice.error { color: #a34f4d; }
+    .empty { color: var(--muted); padding: 14px 0; font-size: 12px; }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 25px 15px 38px; }
+      header { align-items: flex-start; }
+      .date-pill { display: none; }
+      .ai-badge { font-size: 10px; }
+      .kpis { gap: 10px; }
+      .kpi { padding: 15px; }
+      .kpi-value { font-size: 21px; }
+      .card { padding: 16px; }
+      .form-row { align-items: flex-start; flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⌂</div>
+        <div>
+          <div class="eyebrow">Your bakery, at a glance</div>
+          <h1>Solopreneur OS</h1>
+          <p class="subtitle">Meera's Home Bakery · Bengaluru</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="ai-badge fallback" id="aiBadge">AI: Local Fallback</span>
+        <div class="date-pill">Wednesday, 16 December 2026</div>
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="Business summary">
+      <article class="kpi"><div class="kpi-label">Active Orders</div><div class="kpi-value" id="activeOrders">—</div><div class="kpi-note">Confirmed and in progress</div></article>
+      <article class="kpi"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="revenue">—</div><div class="kpi-note">From confirmed orders</div></article>
+      <article class="kpi"><div class="kpi-label">Total Paid</div><div class="kpi-value" id="paid">—</div><div class="kpi-note">Payments received</div></article>
+      <article class="kpi"><div class="kpi-label">Amount Still Due</div><div class="kpi-value" id="due">—</div><div class="kpi-note">Outstanding balance</div></article>
+    </section>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="card">
+          <div class="section-heading"><div><h2>Order Table</h2><p class="section-subtitle">Orders, edits and cancellations from WhatsApp</p></div><span class="count" id="orderCount">0 orders</span></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Customer</th><th>Items</th><th>Date</th><th>Fulfilment</th><th>Status</th><th>Action</th></tr></thead><tbody id="ordersBody"></tbody></table>
+          </div>
+        </section>
+        <section class="card">
+          <div class="section-heading"><div><h2>Bills &amp; Dues</h2><p class="section-subtitle">Customer totals include discounts and delivery</p></div></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Customer</th><th>Subtotal</th><th>Discount</th><th>Delivery</th><th>Total</th><th>Paid</th><th>Due</th></tr></thead><tbody id="billsBody"></tbody></table>
+          </div>
+        </section>
+        <section class="card">
+          <div class="section-heading"><div><h2>Daily Baking Plan</h2><p class="section-subtitle">Cake production against the 4 kg daily limit</p></div></div>
+          <div id="bakingPlan"></div>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card whatsapp-card">
+          <div class="section-heading"><div><h2>WhatsApp Simulator</h2><p class="section-subtitle">A local preview of incoming and outgoing messages</p></div><span class="count" id="chatCount">0</span></div>
+          <div class="chat-toolbar"><select id="chatFilter" aria-label="Filter WhatsApp chat by customer"><option value="">All customers</option></select></div>
+          <div class="chat-timeline" id="chatTimeline" aria-live="polite"></div>
+          <form id="simulateForm" class="chat-composer">
+            <input id="simulateCustomer" type="text" placeholder="Customer name" aria-label="Customer name" required>
+            <div class="chat-composer-row"><input id="simulateText" type="text" placeholder="Type an incoming message…" aria-label="Incoming message" required><button class="small-button" type="submit">Simulate Incoming</button></div>
+          </form>
+        </section>
+        <section class="card">
+          <div class="section-heading"><div><h2>Replies Needed</h2><p class="section-subtitle">Draft responses for follow-up</p></div><span class="count" id="replyCount">0</span></div>
+          <div id="replies"></div>
+        </section>
+        <section class="card add-card">
+          <div class="section-heading"><div><h2>Add New WhatsApp Message(s)</h2><p class="section-subtitle">Append messages and refresh the plan instantly</p></div></div>
+          <form id="messageForm">
+            <textarea id="messageInput" placeholder="17:05  Customer: 1 kg chocolate truffle for tomorrow, pickup" required></textarea>
+            <div class="form-row"><span class="hint">One message per line · HH:MM Customer: message</span><button id="submitButton" type="submit">Update Plan</button></div>
+            <div id="formNotice" class="notice" role="status"></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const money = value => "Rs " + Number(value || 0).toLocaleString("en-IN");
+    const addText = (parent, tag, text, className) => {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      if (className) element.className = className;
+      parent.appendChild(element);
+      return element;
+    };
+    const clear = element => { element.replaceChildren(); };
+    const itemText = item => `${item.quantity}${item.unit === "kg" ? " kg" : " "} ${item.name}${item.eggless ? " (eggless)" : ""}`;
+    let currentLog = [];
+    let currentAiMode = "fallback";
+    let toastTimer;
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("visible"), 3200);
+    }
+
+    function renderChat() {
+      const timeline = document.getElementById("chatTimeline");
+      const filter = document.getElementById("chatFilter");
+      const selectedCustomer = filter.value;
+      const customers = [...new Set(currentLog.map(entry => entry.customer))].sort();
+      clear(filter);
+      addText(filter, "option", "All customers").value = "";
+      customers.forEach(customer => {
+        const option = addText(filter, "option", customer);
+        option.value = customer;
+      });
+      filter.value = customers.includes(selectedCustomer) ? selectedCustomer : "";
+      clear(timeline);
+      const visibleMessages = currentLog.filter(entry =>
+        !filter.value || entry.customer === filter.value
+      );
+      document.getElementById("chatCount").textContent = visibleMessages.length;
+      visibleMessages.forEach(entry => {
+        const bubble = document.createElement("div");
+        bubble.className = `chat-bubble ${entry.direction === "out" ? "out" : "in"}`;
+        addText(bubble, "div", entry.customer, "bubble-customer");
+        addText(bubble, "div", entry.text, "bubble-text");
+        const footer = document.createElement("div");
+        footer.className = "bubble-footer";
+        addText(footer, "span", entry.time);
+        if (entry.tag) addText(footer, "span", entry.tag);
+        bubble.appendChild(footer);
+        timeline.appendChild(bubble);
+      });
+      if (!visibleMessages.length) addText(timeline, "div", "No messages for this customer yet.", "empty");
+      timeline.scrollTop = timeline.scrollHeight;
+    }
+
+    function render(data) {
+      currentAiMode = data.ai_mode || "fallback";
+      const aiBadge = document.getElementById("aiBadge");
+      aiBadge.textContent = currentAiMode === "groq" ? "AI: Groq Active" : "AI: Local Fallback";
+      aiBadge.className = `ai-badge ${currentAiMode === "groq" ? "groq" : "fallback"}`;
+      document.getElementById("activeOrders").textContent = data.summary.active_orders;
+      document.getElementById("revenue").textContent = money(data.summary.total_revenue);
+      document.getElementById("paid").textContent = money(data.summary.total_paid);
+      document.getElementById("due").textContent = money(data.summary.total_due);
+      document.getElementById("orderCount").textContent = `${data.orders.length} messages/orders`;
+      const ordersBody = document.getElementById("ordersBody");
+      clear(ordersBody);
+      data.orders.forEach(order => {
+        const row = ordersBody.insertRow();
+        const customer = row.insertCell();
+        addText(customer, "div", order.customer, "customer");
+        addText(customer, "div", `Received ${order.created_at}`, "cell-sub");
+        const items = row.insertCell();
+        items.className = "items-cell";
+        order.items.forEach(item => addText(items, "div", itemText(item)));
+        row.insertCell().textContent = order.date_label;
+        const fulfilment = row.insertCell();
+        addText(fulfilment, "span", order.fulfillment, `badge ${order.fulfillment === "Unspecified" ? "neutral" : "confirmed"}`);
+        const status = row.insertCell();
+        addText(status, "span", order.status, `badge ${order.status.toLowerCase()}`);
+        const action = row.insertCell();
+        if (order.status === "Confirmed") {
+          const button = addText(action, "button", "Cancel", "cancel-button");
+          button.type = "button";
+          button.dataset.cancelOrderId = order.id;
+        } else {
+          addText(action, "span", "—", "cell-sub");
+        }
+      });
+      if (!data.orders.length) {
+        const row = ordersBody.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 6;
+        addText(cell, "span", "No orders yet.", "empty");
+      }
+
+      const billsBody = document.getElementById("billsBody");
+      clear(billsBody);
+      data.bills.forEach(bill => {
+        const row = billsBody.insertRow();
+        addText(row.insertCell(), "span", bill.customer, "bill-name");
+        ["subtotal", "discount", "delivery", "total", "paid", "due"].forEach(key => {
+          addText(row.insertCell(), "span", money(bill[key]), key === "total" ? "bill-total amount" : "amount");
+        });
+      });
+      if (!data.bills.length) {
+        const row = billsBody.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 7;
+        addText(cell, "span", "No confirmed orders yet.", "empty");
+      }
+
+      const plan = document.getElementById("bakingPlan");
+      clear(plan);
+      if (!data.baking_plan.length) addText(plan, "div", "No dated baking items.", "empty");
+      data.baking_plan.forEach(day => {
+        const section = document.createElement("div");
+        section.className = "plan-day";
+        const top = document.createElement("div");
+        top.className = "plan-top";
+        const left = document.createElement("div");
+        addText(left, "div", day.label, "plan-date");
+        addText(left, "div", `${day.cake_kg.toFixed(1)} / ${day.limit_kg.toFixed(1)} kg cakes`, "plan-load");
+        top.appendChild(left);
+        addText(top, "span", day.status, `badge ${day.status.toLowerCase()}`);
+        section.appendChild(top);
+        const bar = document.createElement("div");
+        bar.className = "progress";
+        const fill = document.createElement("div");
+        fill.className = `progress-fill${day.status === "OVER" ? " over" : ""}`;
+        fill.style.width = `${Math.min(day.cake_kg / day.limit_kg * 100, 100)}%`;
+        bar.appendChild(fill);
+        section.appendChild(bar);
+        addText(section, "div", day.non_cake_items.length ? day.non_cake_items.join(" · ") : "No non-cake items", "extras");
+        plan.appendChild(section);
+      });
+
+      const replies = document.getElementById("replies");
+      clear(replies);
+      document.getElementById("replyCount").textContent = data.replies.length;
+      if (!data.replies.length) addText(replies, "div", "You're all caught up.", "empty");
+      data.replies.forEach(reply => {
+        const section = document.createElement("div");
+        section.className = "reply";
+        const meta = document.createElement("div");
+        meta.className = "reply-meta";
+        addText(meta, "span", reply.customer, "customer");
+        addText(meta, "span", reply.time, "cell-sub");
+        section.appendChild(meta);
+        addText(section, "div", reply.reason, "reply-reason");
+        addText(section, "p", reply.draft, "reply-draft");
+        const actions = document.createElement("div");
+        actions.className = "reply-actions";
+        const sendButton = addText(actions, "button", "Send via WhatsApp", "small-button");
+        sendButton.type = "button";
+        sendButton.dataset.sendCustomer = reply.customer;
+        sendButton.dataset.sendText = reply.draft;
+        section.appendChild(actions);
+        replies.appendChild(section);
+      });
+      currentLog = data.whatsapp_log || [];
+      renderChat();
+    }
+
+    async function loadData() {
+      const response = await fetch("/api/data");
+      if (!response.ok) throw new Error("Could not load bakery data.");
+      render(await response.json());
+    }
+
+    async function postJson(path, payload) {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Request failed.");
+      return data;
+    }
+
+    document.getElementById("ordersBody").addEventListener("click", async event => {
+      const button = event.target.closest("[data-cancel-order-id]");
+      if (!button) return;
+      if (!confirm("Cancel this order and send the customer a WhatsApp message?")) return;
+      button.disabled = true;
+      try {
+        const data = await postJson("/api/orders/cancel", { order_id: button.dataset.cancelOrderId });
+        render(data);
+        showToast("Order cancelled. A WhatsApp message was sent to the customer.");
+      } catch (error) {
+        showToast(error.message);
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("replies").addEventListener("click", async event => {
+      const button = event.target.closest("[data-send-customer]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        const data = await postJson("/api/whatsapp/send", {
+          customer: button.dataset.sendCustomer,
+          text: button.dataset.sendText
+        });
+        render(data);
+        showToast(`Reply added to WhatsApp Simulator for ${button.dataset.sendCustomer}.`);
+      } catch (error) {
+        showToast(error.message);
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("chatFilter").addEventListener("change", renderChat);
+
+    document.getElementById("simulateForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const customer = document.getElementById("simulateCustomer");
+      const text = document.getElementById("simulateText");
+      const button = event.submitter;
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Updating…";
+      }
+      try {
+        const data = await postJson("/api/messages", { customer: customer.value, text: text.value });
+        render(data);
+        text.value = "";
+        showToast(`Incoming message simulated for ${customer.value}.`);
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = "Simulate Incoming";
+        }
+      }
+    });
+
+    document.getElementById("messageForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("submitButton");
+      const notice = document.getElementById("formNotice");
+      const input = document.getElementById("messageInput");
+      button.disabled = true;
+      notice.className = "notice";
+      notice.textContent = currentAiMode === "groq"
+        ? "Parsing with Groq (local fallback if it times out)…"
+        : "Updating with the local parser…";
+      try {
+        const response = await fetch("/api/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: input.value })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Update failed.");
+        render(data);
+        input.value = "";
+        notice.textContent = "Plan updated successfully.";
+      } catch (error) {
+        notice.className = "notice error";
+        notice.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    loadData().catch(error => {
+      document.getElementById("formNotice").className = "notice error";
+      document.getElementById("formNotice").textContent = error.message;
+    });
+  </script>
+</body>
+</html>

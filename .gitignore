@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+messages.txt
+whatsapp_log.json
+ai_parse_cache.json
+.vscode/
